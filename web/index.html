@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASA Spacecraft Anomaly Detection — LSTM &amp; Telemanom</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f97316;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #0f1f3d 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 10px; border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); max-width: 680px; margin-top: 8px; font-size: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2); color: var(--text); text-decoration: none;
+      border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 600; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: #fff; transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: transparent; color: #fff; }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin: 26px 0 32px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.9rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .section { margin-top: 34px; }
+    .section h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 14px; }
+    .pipeline {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px;
+    }
+    .step {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .step-num {
+      font-size: 0.75rem; font-weight: 700; color: var(--accent-2);
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .step h3 { font-size: 1rem; margin: 4px 0 6px; }
+    .step p { font-size: 0.88rem; color: var(--muted); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .channel-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab:hover { color: #fff; border-color: var(--accent); }
+    .tab.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .tab .sc { font-size: 0.72rem; opacity: 0.8; margin-left: 4px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .detail-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;
+    }
+    .mini {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .mini-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .mini-val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .plot-wrap { background: #fff; border-radius: 12px; padding: 8px; overflow: hidden; }
+    .plot-wrap img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .pill-smap { background: rgba(37, 99, 235, 0.22); color: #93c5fd; }
+    .pill-msl { background: rgba(234, 88, 12, 0.22); color: #fdba74; }
+    .good { color: var(--green); font-weight: 700; }
+    footer {
+      margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.84em; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge">NASA JPL Telemetry · PyTorch LSTM · Telemanom</div>
+        <h1>Spacecraft Anomaly Detection</h1>
+        <p class="subtitle">
+          Unsupervised 2-layer LSTM forecasting with nonparametric dynamic thresholding on real telemetry
+          from NASA’s <strong>SMAP</strong> satellite and <strong>Curiosity</strong> Mars rover (<strong>MSL</strong>).
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-primary" href="https://github.com/eshangodambe83-afk/nasa-spacecraft-anomaly-detection" target="_blank" rel="noopener">
+          View on GitHub ↗
+        </a>
+        <a class="btn" href="#inspector">Inspect Channels</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">NASA Channels</div>
+        <div class="kpi-val">82</div>
+        <div class="kpi-sub">55 SMAP · 27 MSL (Curiosity)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Labeled Anomalies</div>
+        <div class="kpi-val">105</div>
+        <div class="kpi-sub">Expert-annotated by NASA JPL</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Micro Precision</div>
+        <div class="kpi-val" style="color: var(--green);">0.75</div>
+        <div class="kpi-sub">Up from 0.37 after pruning fix</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Micro Recall / F1</div>
+        <div class="kpi-val" style="color: var(--accent);">0.46 / 0.57</div>
+        <div class="kpi-sub">TP=6 · FP=2 · FN=7 (8 channels)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>How It Works</h2>
+      <div class="pipeline">
+        <div class="step">
+          <div class="step-num">Step 01 · Learn Normal</div>
+          <h3>Sliding-Window Forecasting</h3>
+          <p>Takes 100 past timesteps of sensor values + one-hot spacecraft commands and predicts the next 10 steps.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 02 · Neural Model</div>
+          <h3>2-Layer Stacked LSTM</h3>
+          <p>80 hidden units per layer, dropout 0.3, trained in PyTorch (Apple Silicon MPS) with early stopping.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 03 · Adapt</div>
+          <h3>Dynamic Thresholding</h3>
+          <p>EWMA-smoothed forecast errors evaluated against a nonparametric sliding-window threshold (no hardcoded cutoff).</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 04 · Prune</div>
+          <h3>False-Alarm Filtering</h3>
+          <p>Descending peak-drop pruning keeps only anomaly peaks cleanly separated from normal background noise.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="inspector">
+      <h2>Interactive Channel Inspector</h2>
+      <div class="card">
+        <div class="channel-tabs" id="tabs"></div>
+        <div class="detail-grid" id="detail"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Benchmark Charts</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin-bottom:10px; font-size:1rem;">Per-Channel Precision, Recall &amp; F1</h3>
+          <div class="plot-wrap"><img src="assets/metrics_summary.png" alt="Metrics summary chart" /></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px; font-size:1rem;">SMAP vs. MSL Dataset Overview</h3>
+          <div class="plot-wrap"><img src="assets/dataset_summary.png" alt="Dataset summary chart" /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Sequence-Level Evaluation Table</h2>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Spacecraft</th>
+              <th>Class</th>
+              <th class="num">RMSE</th>
+              <th class="num">TP</th>
+              <th class="num">FP</th>
+              <th class="num">FN</th>
+              <th class="num">Precision</th>
+              <th class="num">Recall</th>
+              <th class="num">F1</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <div>Built with PyTorch &amp; NASA JPL <a href="https://arxiv.org/abs/1802.04431" target="_blank" rel="noopener">Telemanom</a> dataset (Hundman et al., KDD 2018).</div>
+      <div>Source: <a href="https://github.com/eshangodambe83-afk/nasa-spacecraft-anomaly-detection" target="_blank" rel="noopener">github.com/eshangodambe83-afk/nasa-spacecraft-anomaly-detection</a></div>
+    </footer>
+  </div>
+
+  <script>
+    const fmt = (v) => Number(v).toFixed(2);
+    const fmtSeqs = (seqs) => seqs.length ? seqs.map(s => `[${s[0]}–${s[1]}]`).join(', ') : 'None';
+
+    async function init() {
+      const res = await fetch('assets/results.json');
+      const data = await res.json();
+      const channels = data.channels;
+      const tabsEl = document.getElementById('tabs');
+      const detailEl = document.getElementById('detail');
+      const tbodyEl = document.getElementById('table-body');
+
+      // Sort so best examples show first
+      const order = ['S-1', 'M-6', 'F-7', 'E-1', 'P-1', 'G-1', 'T-4', 'P-10'];
+      channels.sort((a, b) => order.indexOf(a.channel_id) - order.indexOf(b.channel_id));
+
+      function select(ch) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.id === ch.channel_id));
+        detailEl.innerHTML = `
+          <div class="detail-stats">
+            <div class="mini"><div class="mini-label">Channel</div><div class="mini-val">${ch.channel_id} (${ch.spacecraft})</div></div>
+            <div class="mini"><div class="mini-label">Precision</div><div class="mini-val">${fmt(ch.precision)}</div></div>
+            <div class="mini"><div class="mini-label">Recall</div><div class="mini-val">${fmt(ch.recall)}</div></div>
+            <div class="mini"><div class="mini-label">F1 Score</div><div class="mini-val" style="color:${ch.f1 >= 0.65 ? '#22c55e' : '#e2e8f0'}">${fmt(ch.f1)}</div></div>
+            <div class="mini"><div class="mini-label">TP / FP / FN</div><div class="mini-val">${ch.tp} / ${ch.fp} / ${ch.fn}</div></div>
+            <div class="mini"><div class="mini-label">Test RMSE</div><div class="mini-val">${ch.test_rmse}</div></div>
+          </div>
+          <div style="font-size:0.86rem; color:#94a3b8;">
+            <strong>Ground truth (JPL):</strong> <code>${fmtSeqs(ch.true_sequences)}</code> &nbsp;·&nbsp;
+            <strong>Detected (LSTM):</strong> <code>${fmtSeqs(ch.pred_sequences)}</code>
+          </div>
+          <div class="plot-wrap">
+            <img src="assets/anomaly_${ch.channel_id}.png" alt="${ch.spacecraft} ${ch.channel_id} anomaly diagnostic" />
+          </div>
+        `;
+      }
+
+      channels.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab' + (idx === 0 ? ' active' : '');
+        btn.dataset.id = ch.channel_id;
+        btn.innerHTML = `${ch.channel_id}<span class="sc">${ch.spacecraft}</span>`;
+        btn.onclick = () => select(ch);
+        tabsEl.appendChild(btn);
+
+        const pillCls = ch.spacecraft === 'SMAP' ? 'pill-smap' : 'pill-msl';
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => { select(ch); document.getElementById('inspector').scrollIntoView({ behavior: 'smooth' }); };
+        tr.innerHTML = `
+          <td><strong>${ch.channel_id}</strong></td>
+          <td><span class="pill ${pillCls}">${ch.spacecraft}</span></td>
+          <td style="color:#94a3b8; font-size:0.83rem;">${ch.anomaly_class}</td>
+          <td class="num">${ch.test_rmse}</td>
+          <td class="num">${ch.tp}</td>
+          <td class="num">${ch.fp}</td>
+          <td class="num">${ch.fn}</td>
+          <td class="num">${fmt(ch.precision)}</td>
+          <td class="num">${fmt(ch.recall)}</td>
+          <td class="num ${ch.f1 >= 0.65 ? 'good' : ''}">${fmt(ch.f1)}</td>
+        `;
+        tbodyEl.appendChild(tr);
+      });
+
+      select(channels[0]);
+    }
+    init();
+  </script>
+</body>
+</html>

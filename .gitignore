@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Raw telemetry binaries (download instructions in README.md)
+data/train/
+data/test/
+data/data.zip
+
+# Trained model checkpoints
+outputs/models/

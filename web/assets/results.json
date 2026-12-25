@@ -1,0 +1,299 @@
+{
+  "device": "mps",
+  "dataset": {
+    "SMAP": {
+      "num_channels": 55,
+      "total_anomalies": 69,
+      "total_test_timesteps": 444035,
+      "median_features": 25
+    },
+    "MSL": {
+      "num_channels": 27,
+      "total_anomalies": 36,
+      "total_test_timesteps": 73729,
+      "median_features": 55
+    }
+  },
+  "micro_metrics": {
+    "tp": 6,
+    "fp": 2,
+    "fn": 7,
+    "precision": 0.75,
+    "recall": 0.4615,
+    "f1": 0.5714
+  },
+  "channels": [
+    {
+      "channel_id": "P-1",
+      "spacecraft": "SMAP",
+      "anomaly_class": "[contextual, contextual, contextual]",
+      "train_steps": 2872,
+      "test_steps": 8505,
+      "n_features": 25,
+      "epochs_run": 12,
+      "best_val_mse": 0.10177,
+      "test_rmse": 0.2154,
+      "num_true_anomalies": 3,
+      "num_pred_anomalies": 0,
+      "pred_sequences": [],
+      "true_sequences": [
+        [
+          2149,
+          2349
+        ],
+        [
+          4536,
+          4844
+        ],
+        [
+          3539,
+          3779
+        ]
+      ],
+      "elapsed_sec": 12.6,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "channel_id": "S-1",
+      "spacecraft": "SMAP",
+      "anomaly_class": "[point]",
+      "train_steps": 2818,
+      "test_steps": 7331,
+      "n_features": 25,
+      "epochs_run": 12,
+      "best_val_mse": 0.18888,
+      "test_rmse": 0.4908,
+      "num_true_anomalies": 1,
+      "num_pred_anomalies": 1,
+      "pred_sequences": [
+        [
+          5311,
+          5635
+        ]
+      ],
+      "true_sequences": [
+        [
+          5300,
+          5747
+        ]
+      ],
+      "elapsed_sec": 12.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "channel_id": "E-1",
+      "spacecraft": "SMAP",
+      "anomaly_class": "[contextual, contextual]",
+      "train_steps": 2880,
+      "test_steps": 8516,
+      "n_features": 25,
+      "epochs_run": 12,
+      "best_val_mse": 0.25815,
+      "test_rmse": 0.3232,
+      "num_true_anomalies": 2,
+      "num_pred_anomalies": 1,
+      "pred_sequences": [
+        [
+          5572,
+          5968
+        ]
+      ],
+      "true_sequences": [
+        [
+          5000,
+          5030
+        ],
+        [
+          5610,
+          6086
+        ]
+      ],
+      "elapsed_sec": 12.2,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667
+    },
+    {
+      "channel_id": "G-1",
+      "spacecraft": "SMAP",
+      "anomaly_class": "[contextual]",
+      "train_steps": 2820,
+      "test_steps": 8469,
+      "n_features": 25,
+      "epochs_run": 7,
+      "best_val_mse": 0.04965,
+      "test_rmse": 0.0836,
+      "num_true_anomalies": 1,
+      "num_pred_anomalies": 0,
+      "pred_sequences": [],
+      "true_sequences": [
+        [
+          4770,
+          4890
+        ]
+      ],
+      "elapsed_sec": 7.1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "channel_id": "M-6",
+      "spacecraft": "MSL",
+      "anomaly_class": "[point]",
+      "train_steps": 1565,
+      "test_steps": 2049,
+      "n_features": 55,
+      "epochs_run": 10,
+      "best_val_mse": 0.00023,
+      "test_rmse": 39.4459,
+      "num_true_anomalies": 1,
+      "num_pred_anomalies": 1,
+      "pred_sequences": [
+        [
+          1772,
+          2039
+        ]
+      ],
+      "true_sequences": [
+        [
+          1850,
+          2030
+        ]
+      ],
+      "elapsed_sec": 5.1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "channel_id": "T-4",
+      "spacecraft": "MSL",
+      "anomaly_class": "[point]",
+      "train_steps": 2272,
+      "test_steps": 2217,
+      "n_features": 55,
+      "epochs_run": 12,
+      "best_val_mse": 0.14844,
+      "test_rmse": 0.3031,
+      "num_true_anomalies": 1,
+      "num_pred_anomalies": 0,
+      "pred_sequences": [],
+      "true_sequences": [
+        [
+          1172,
+          1240
+        ]
+      ],
+      "elapsed_sec": 9.4,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "channel_id": "P-10",
+      "spacecraft": "MSL",
+      "anomaly_class": "[point]",
+      "train_steps": 4308,
+      "test_steps": 6100,
+      "n_features": 55,
+      "epochs_run": 12,
+      "best_val_mse": 2e-05,
+      "test_rmse": 0.6954,
+      "num_true_anomalies": 1,
+      "num_pred_anomalies": 0,
+      "pred_sequences": [],
+      "true_sequences": [
+        [
+          4590,
+          4720
+        ]
+      ],
+      "elapsed_sec": 19.4,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "channel_id": "F-7",
+      "spacecraft": "MSL",
+      "anomaly_class": "[contextual, contextual, contextual]",
+      "train_steps": 2511,
+      "test_steps": 5054,
+      "n_features": 55,
+      "epochs_run": 12,
+      "best_val_mse": 0.33792,
+      "test_rmse": 0.4798,
+      "num_true_anomalies": 3,
+      "num_pred_anomalies": 5,
+      "pred_sequences": [
+        [
+          1279,
+          1554
+        ],
+        [
+          1968,
+          2176
+        ],
+        [
+          2633,
+          2886
+        ],
+        [
+          3289,
+          3510
+        ],
+        [
+          3987,
+          4218
+        ]
+      ],
+      "true_sequences": [
+        [
+          1250,
+          1450
+        ],
+        [
+          2670,
+          2790
+        ],
+        [
+          3325,
+          3425
+        ]
+      ],
+      "elapsed_sec": 10.7,
+      "tp": 3,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75
+    }
+  ]
+}
